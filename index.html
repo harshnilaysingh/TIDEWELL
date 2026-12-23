@@ -53,7 +53,10 @@ nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;
 .pill:hover i{transform:rotate(-45deg)}
 #prog{position:absolute;left:0;bottom:-1px;height:1px;background:var(--acc);width:100%;transform-origin:0;transform:scaleX(0)}
 @media(max-width:860px){.links{display:none}nav{grid-template-columns:1fr auto}}
-@media(max-width:480px){.logo{font-size:16px;line-height:1.1;max-width:170px}.logo b{flex:none}}
+.logo{white-space:nowrap}
+@media(min-width:861px){nav{grid-template-columns:auto 1fr auto}.links{justify-self:center}}
+@media(max-width:1040px){.links{display:none}}
+@media(max-width:480px){.logo{white-space:normal;font-size:16px;line-height:1.1;max-width:170px}.logo b{flex:none}}
 
 /* hero */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:120px;padding-bottom:40px;overflow:hidden}
