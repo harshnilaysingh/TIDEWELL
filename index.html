@@ -481,8 +481,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:98;pointer-events:none;
       <h2 data-split>Tell us what you need covered<span class="dot">.</span></h2>
       <p class="lead fade">Share a few details and we'll come back with a team plan and a fixed monthly price. No obligation.</p>
       <div class="info fade">
-        <div><span>Email</span>hello@replyra.example</div>
-        <div><span>Phone</span>+1 (555) 014-2288</div>
+        <div><span>Email</span><a href="mailto:replyra.business@gmail.com">replyra.business@gmail.com</a></div>
         <div><span>Hours</span>Sales Mon–Fri, support teams 24/7</div>
       </div>
     </div>
@@ -515,10 +514,10 @@ body::after{content:"";position:fixed;inset:-50%;z-index:98;pointer-events:none;
       <div><p style="max-width:34ch">Outsourced customer support and back-office documentation teams for growing companies.</p></div>
       <div><h4>Services</h4><a href="#services">Customer support</a><a href="#services">Back-office documentation</a></div>
       <div><h4>Company</h4><a href="#why">Why us</a><a href="#process">How it works</a><a href="#models">Pricing</a><a href="#faq">FAQ</a></div>
-      <div><h4>Contact</h4><a href="#contact">Book a call</a><span>hello@replyra.example</span></div>
+      <div><h4>Contact</h4><a href="#contact">Book a call</a><a href="mailto:replyra.business@gmail.com">replyra.business@gmail.com</a></div>
     </div>
     <div class="wordmark" aria-hidden="true">Replyra.</div>
-    <div class="legal"><span>© 2026 Replyra Business Solutions. All rights reserved.</span><span>Email and phone are placeholders.</span></div>
+    <div class="legal"><span>© 2026 Replyra Business Solutions. All rights reserved.</span></div>
   </div>
 </footer>
 
@@ -803,8 +802,11 @@ body::after{content:"";position:fixed;inset:-50%;z-index:98;pointer-events:none;
     const name = $('f-name'), email = $('f-email');
     if (!name.value.trim()) { say('Please add your name.'); name.focus(); return; }
     if (!email.value || !email.validity.valid) { say('Please add a valid work email.'); email.focus(); return; }
-    say(`Thanks, ${name.value.trim().split(' ')[0]}! This is a preview, so nothing was sent yet. Once the form is connected, we'll reply within one business day.`);
-    form.reset();
+    // no server behind this page: hand the enquiry to the visitor's own email app
+    const lines = [`Name: ${name.value.trim()}`, `Email: ${email.value.trim()}`, `Company: ${$('f-company').value.trim() || '-'}`,
+      `Service: ${$('f-service').value}`, `Plan: ${plan.value}`, `Coverage: ${$('f-hours').value}`, '', $('f-msg').value.trim()];
+    location.href = `mailto:replyra.business@gmail.com?subject=${encodeURIComponent(`Website enquiry from ${name.value.trim()}`)}&body=${encodeURIComponent(lines.join('\r\n'))}`;
+    say('Your email app should open with this enquiry filled in. Press Send there to reach us. If nothing opens, write to replyra.business@gmail.com.');
   });
 }
 </script>
