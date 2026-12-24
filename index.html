@@ -222,6 +222,7 @@ textarea{min-height:110px;resize:vertical}
 form .btn{justify-self:start;margin-top:10px}
 .ok{grid-column:1/-1;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:16px 18px;font-size:16px;animation:drop .6s var(--ease)}
 .ok[hidden]{display:none}
+.consent{grid-column:1/-1;font-size:14px;line-height:1.5;opacity:.75}
 @media(max-width:860px){.cbox{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
 
@@ -501,6 +502,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:98;pointer-events:none;
         <select id="f-hours" name="hours"><option>Business hours</option><option>Extended hours</option><option>24/7</option></select>
       </label>
       <label class="full">What should the team handle?<textarea id="f-msg" name="message" placeholder="e.g. around 2,000 chat and email tickets a month, mostly order and refund questions"></textarea></label>
+      <p class="consent" id="consent">By sending this form, you agree that Replyra Business Solutions may store your details and use them to reply to your enquiry.</p>
       <button class="btn pri full" type="submit">Send enquiry <i aria-hidden="true">→</i></button>
       <p class="ok" id="ok" role="status" hidden></p>
     </form>
@@ -797,16 +799,43 @@ body::after{content:"";position:fixed;inset:-50%;z-index:98;pointer-events:none;
 
   const form = $('form'), ok = $('ok');
   const say = msg => { ok.hidden = false; ok.textContent = msg; };
-  form.addEventListener('submit', e => {
+  // enquiries go to the "Website enquiry form" in HubSpot, which saves the sender as a contact
+  const hubspotForm = 'https://api-na2.hsforms.com/submissions/v3/integration/submit/248517824/62f0e36b-9dc2-448e-8c5c-c865a12dcaa3';
+  const serviceValues = { 'Customer support': 'customer_support', 'Back-office documentation': 'back_office_documentation' };
+  const send = form.querySelector('[type=submit]');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('f-name'), email = $('f-email');
+    if (send.disabled) return;
+    const name = $('f-name'), email = $('f-email'), service = $('f-service').value;
     if (!name.value.trim()) { say('Please add your name.'); name.focus(); return; }
     if (!email.value || !email.validity.valid) { say('Please add a valid work email.'); email.focus(); return; }
-    // no server behind this page: hand the enquiry to the visitor's own email app
-    const lines = [`Name: ${name.value.trim()}`, `Email: ${email.value.trim()}`, `Company: ${$('f-company').value.trim() || '-'}`,
-      `Service: ${$('f-service').value}`, `Plan: ${plan.value}`, `Coverage: ${$('f-hours').value}`, '', $('f-msg').value.trim()];
-    location.href = `mailto:replyra.business@gmail.com?subject=${encodeURIComponent(`Website enquiry from ${name.value.trim()}`)}&body=${encodeURIComponent(lines.join('\r\n'))}`;
-    say('Your email app should open with this enquiry filled in. Press Send there to reach us. If nothing opens, write to replyra.business@gmail.com.');
+    const [first, ...rest] = name.value.trim().split(/\s+/);
+    const fields = {
+      firstname: first, lastname: rest.join(' '), email: email.value.trim(), company: $('f-company').value.trim(),
+      service_interest: serviceValues[service] || service,
+      message: [$('f-msg').value.trim(), `Plan: ${plan.value}`, `Coverage: ${$('f-hours').value}`].filter(Boolean).join('\n')
+    };
+    send.disabled = true;
+    say('Sending your enquiry…');
+    try {
+      const res = await fetch(hubspotForm, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: Object.entries(fields).filter(([, value]) => value).map(([name, value]) => ({ objectTypeId: '0-1', name, value })),
+          context: { pageUri: location.href, pageName: document.title },
+          legalConsentOptions: { consent: { consentToProcess: true, text: $('consent').textContent } }
+        })
+      });
+      if (!res.ok) throw new Error(`HubSpot answered ${res.status}`);
+      form.reset();
+      say('Thank you. We have your enquiry and will reply within one business day.');
+    } catch (err) {
+      console.error(err);
+      say('Sorry, that did not send. Please try again, or write to replyra.business@gmail.com.');
+    } finally {
+      send.disabled = false;
+    }
   });
 }
 </script>
