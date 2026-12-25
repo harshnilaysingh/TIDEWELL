@@ -807,7 +807,9 @@ body::after{content:"";position:fixed;inset:-50%;z-index:98;pointer-events:none;
     e.preventDefault();
     if (send.disabled) return;
     const name = $('f-name'), email = $('f-email'), service = $('f-service').value;
-    if (!name.value.trim()) { say('Please add your name.'); name.focus(); return; }
+    // HubSpot silently files enquiries with a web address in the name as spam, so ask again instead
+    const looksLikeLink = /:\/\/|www\.|\w{2,}\.(com|in|net|org|co|io|info|biz|xyz|ru|top|site|online|shop|app|dev)\b/i;
+    if (!name.value.trim() || looksLikeLink.test(name.value)) { say('Please add your name.'); name.focus(); return; }
     if (!email.value || !email.validity.valid) { say('Please add a valid work email.'); email.focus(); return; }
     const [first, ...rest] = name.value.trim().split(/\s+/);
     const fields = {
